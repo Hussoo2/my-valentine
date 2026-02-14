@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Be My Valentine 💖</title>
+
+  <style>
+    :root{
+      --pink:#ff4d6d;
+      --gold:#ffb86b;
+      --bg1:#0b0b18;
+      --bg2:#241038;
+      --card: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.18);
+      --text:#fff;
+      --muted: rgba(255,255,255,.82);
+      --shadow: 0 22px 60px rgba(0,0,0,.45);
+      --radius: 26px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(900px 700px at 15% 15%, rgba(255,77,109,.20), transparent 60%),
+        radial-gradient(900px 700px at 85% 25%, rgba(92,255,215,.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:grid;
+      place-items:center;
+      padding: 20px;
+    }
+
+    /* light hearts */
+    .hearts{position:fixed; inset:0; pointer-events:none; opacity:.35}
+    .hearts span{
+      position:absolute; bottom:-40px;
+      animation: up 8s linear infinite;
+      font-size: 18px;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
+    }
+    @keyframes up{
+      from{ transform: translateY(0); opacity:0 }
+      15%{opacity:1}
+      to{ transform: translateY(-115vh); opacity:0 }
+    }
+
+    .card{
+      width:min(980px, 94vw);
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      padding: clamp(18px, 3.5vw, 34px);
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items:stretch;
+      animation: popIn .45s ease both;
+    }
+    @keyframes popIn{
+      from{ opacity:0; transform: translateY(10px) scale(.98) }
+      to{ opacity:1; transform: translateY(0) scale(1) }
+    }
+    @media (max-width: 860px){ .card{grid-template-columns:1fr} }
+
+    .left{
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(10,10,20,.25);
+    }
+
+    h1{
+      margin: 6px 0 10px;
+      font-size: clamp(30px, 4.6vw, 54px);
+      line-height:1.05;
+      letter-spacing:-.02em;
+    }
+    .grad{
+      background: linear-gradient(90deg, #ff4d6d, #ffb86b, #4bf5d6);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .sub{
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height:1.6;
+      font-size: 16px;
+    }
+
+    .btnArea{
+      position:relative;
+      height: 96px;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing:.2px;
+      transition: transform .14s ease, filter .14s ease;
+      user-select:none;
+    }
+    button:hover{ filter: brightness(1.06); transform: translateY(-1px); }
+    button:active{ transform: translateY(0) scale(.98); }
+
+    .yes{
+      background: linear-gradient(135deg, #ff4d6d, #ffb86b);
+      color:#1a0b14;
+      box-shadow: 0 18px 40px rgba(255,77,109,.18);
+    }
+
+    .no{
+      background: rgba(255,255,255,.10);
+      color:#fff;
+      border: 1px solid rgba(255,255,255,.22);
+      position:absolute;
+      left: 155px;
+      top: 8px;
+    }
+
+    .infoRow{
+      margin-top: 14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      color: rgba(255,255,255,.78);
+      font-size: 13px;
+    }
+    .pill{
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+
+    /* ===== Slider ===== */
+    .right{
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      padding: 14px;
+      background: rgba(10,10,20,.25);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+
+    .slider{
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 16px 40px rgba(0,0,0,.35);
+      aspect-ratio: 16/10;
+      position:relative;
+      background: rgba(0,0,0,.25);
+      touch-action: pan-y;
+    }
+
+    .slides{
+      height:100%;
+      display:flex;
+      transition: transform .35s ease;
+    }
+
+    .slide{
+      min-width:100%;
+      height:100%;
+      position:relative;
+    }
+
+    .slide img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transform: scale(1.02);
+    }
+
+    .navBtn{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      width:40px; height:40px;
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(0,0,0,.35);
+      color:#fff;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .14s ease, filter .14s ease;
+    }
+    .navBtn:hover{filter:brightness(1.08); transform:translateY(-50%) scale(1.05)}
+    .prev{left:10px}
+    .next{right:10px}
+
+    .dots{
+      display:flex;
+      gap:8px;
+      justify-content:center;
+      align-items:center;
+      margin-top: 8px;
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius:50%;
+      background: rgba(255,255,255,.35);
+      cursor:pointer;
+      transition: transform .14s ease, background .14s ease;
+    }
+    .dot.active{
+      background: rgba(255,255,255,.90);
+      transform: scale(1.2);
+    }
+
+    .caption{
+      color: rgba(255,255,255,.85);
+      font-size: 14px;
+      line-height:1.5;
+      text-align:center;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+
+    /* fade transition to next page */
+    .fade{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.85);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .35s ease;
+      z-index:9999;
+    }
+    .fade.show{opacity:1}
+
+    /* toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform: translateX(-50%);
+      background: rgba(15,15,25,.78);
+      border:1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+      width: min(680px, 92vw);
+      color: rgba(255,255,255,.92);
+      font-size: 14px;
+      text-align:center;
+    }
+    .toast.show{ opacity:1; transform: translateX(-50%) translateY(-6px); }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="fade" id="fade"></div>
+  <div class="toast" id="toast">😼 The NO button got shy…</div>
+
+  <section class="card">
+    <div class="left">
+      <h1>
+        Hey <span class="grad" id="name">My Love</span>…<br />
+        Will you be my <span class="grad">Valentine</span>? 💖
+      </h1>
+      <p class="sub">Swipe the photos ➜ then answer 😌</p>
+
+      <div class="btnArea" id="arena">
+        <button class="yes" id="yesBtn">YES 💘</button>
+        <button class="no" id="noBtn">NO 🙈</button>
+      </div>
+
+      <div class="infoRow">
+        <span class="pill">Attempts: <b id="attempts">0</b></span>
+        <span class="pill">Mood: <b id="mood">Sweet</b></span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="slider" id="slider">
+        <div class="slides" id="slides">
+          <div class="slide"><img src="img1.jpg" alt="Photo 1"></div>
+          <div class="slide"><img src="img2.jpg" alt="Photo 2"></div>
+          <div class="slide"><img src="img3.jpg" alt="Photo 3"></div>
+          <div class="slide"><img src="img4.jpg" alt="Photo 4"></div>
+          <div class="slide"><img src="img5.jpg" alt="Photo 5"></div>
+          <div class="slide"><img src="img6.jpg" alt="Photo 6"></div>
+          <div class="slide"><img src="img7.jpg" alt="Photo 7"></div>
+        </div>
+
+        <div class="navBtn prev" id="prevBtn">‹</div>
+        <div class="navBtn next" id="nextBtn">›</div>
+      </div>
+
+      <div class="dots" id="dots"></div>
+      <div class="caption" id="captionText">💖</div>
+    </div>
+  </section>
+
+  <script>
+    // ===== Easy edits =====
+    const HER_NAME = "My Love";
+    const NEXT_PAGE = "love.html";
+    // captions per photo (edit these)
+    const captions = [
+      "My sunshine ☀️",
+      "My favorite person 💖",
+      "My heart 🫶",
+      "My pretty girl 😍",
+      "My peace 🕊️",
+      "My everything ♾️",
+      "Forever with you 💍"
+    ];
+    // =====================
+
+    document.getElementById("name").textContent = HER_NAME;
+
+    // NO button logic
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const arena = document.getElementById("arena");
+    const fade = document.getElementById("fade");
+    const toast = document.getElementById("toast");
+
+    const attemptsEl = document.getElementById("attempts");
+    const moodEl = document.getElementById("mood");
+
+    let attempts = 0;
+    const moods = ["Sweet","Flirty","Goofy","Dramatic","Extra"];
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(()=>toast.classList.remove("show"), 1200);
+    }
+
+    function moveNo(){
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const pad = 6;
+
+      const maxX = Math.max(pad, a.width - b.width - pad);
+      const maxY = Math.max(pad, a.height - b.height - pad);
+
+      const x = pad + Math.random() * (maxX - pad);
+      const y = pad + Math.random() * (maxY - pad);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    function update(){
+      attemptsEl.textContent = attempts;
+      moodEl.textContent = moods[attempts % moods.length];
+      const scale = 1 + Math.min(attempts * 0.03, 0.18);
+      yesBtn.style.transform = "scale(" + scale + ")";
+    }
+
+    noBtn.addEventListener("pointerenter", () => {
+      if (Math.random() < 0.20) return;
+      moveNo();
+    });
+
+    noBtn.addEventListener("click", () => {
+      attempts++;
+      update();
+      showToast("😼 Nope. The NO button is shy.");
+      if (Math.random() < 0.85) moveNo();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      fade.classList.add("show");
+      setTimeout(()=>{ window.location.href = NEXT_PAGE; }, 360);
+    });
+
+    // hearts
+    const hearts = document.getElementById("hearts");
+    const emojis = ["💖","💘","💕","💝","💗","💞"];
+    function heart(){
+      const s = document.createElement("span");
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left = Math.random()*100 + "vw";
+      s.style.animationDuration = (6 + Math.random()*5) + "s";
+      s.style.fontSize = (14 + Math.random()*16) + "px";
+      hearts.appendChild(s);
+      setTimeout(()=>s.remove(), 11000);
+    }
+    for(let i=0;i<14;i++) heart();
+    setInterval(heart, 650);
+
+    // init
+    moveNo();
+    update();
+
+    // ===== Slider Logic (with captions) =====
+    const slidesEl = document.getElementById("slides");
+    const sliderEl = document.getElementById("slider");
+    const dotsEl = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const captionEl = document.getElementById("captionText");
+
+    let total = slidesEl.children.length;
+    let index = 0;
+
+    function renderDots(){
+      dotsEl.innerHTML = "";
+      for(let i=0;i<total;i++){
+        const d = document.createElement("div");
+        d.className = "dot" + (i===index ? " active" : "");
+        d.addEventListener("click", ()=>goTo(i));
+        dotsEl.appendChild(d);
+      }
+    }
+
+    function updateCaption(){
+      captionEl.textContent = captions[index] ?? "💖";
+    }
+
+    function goTo(i){
+      index = (i + total) % total;
+      slidesEl.style.transform = `translateX(${-index*100}%)`;
+      renderDots();
+      updateCaption();
+    }
+
+    prevBtn.addEventListener("click", ()=>goTo(index-1));
+    nextBtn.addEventListener("click", ()=>goTo(index+1));
+
+    // swipe
+    let startX = 0;
+    let isDown = false;
+
+    sliderEl.addEventListener("pointerdown", (e)=>{
+      isDown = true;
+      startX = e.clientX;
+      sliderEl.setPointerCapture(e.pointerId);
+    });
+
+    sliderEl.addEventListener("pointerup", (e)=>{
+      if(!isDown) return;
+      isDown = false;
+      const diff = e.clientX - startX;
+      if(Math.abs(diff) > 45){
+        if(diff < 0) goTo(index+1);
+        else goTo(index-1);
+      }
+    });
+
+    // start
+    goTo(0);
+    // =======================================
+  </script>
+</body>
+</html>
